@@ -17,8 +17,21 @@ OUTPUT_DIR = "/output"
 OUTPUT_NAME = "entry.txt"
 
 
+def validate(line: str) -> str:
+    """Guard the gate's contract: one non-blank line, 1-280 characters."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+    if not line.strip():
+        raise ValueError("entry must not be blank")
+    if not 1 <= len(line) <= 280:
+        raise ValueError(f"entry must be 1-280 chars, got {len(line)}")
+    line.encode("utf-8")  # raises if not encodable as UTF-8
+    return line
+
+
 def write_entry(output_dir: str = OUTPUT_DIR) -> str:
     """Write LINE as UTF-8 to <output_dir>/entry.txt with mode 0644."""
+    validate(LINE)
     os.makedirs(output_dir, exist_ok=True)
     path = os.path.join(output_dir, OUTPUT_NAME)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
